@@ -1,173 +1,95 @@
-# scaling-laws-earthvision-wsIs Bigger Always Better? Efficiency Analysis in Data-Scarce Small Object Classification
+# Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection
 
-Kwame Mbobda-Kuate, Malo David, Gabriel Kasmi
+> *Submitted to EarthVision 2026 @ CVPR. Under review — repository is currently private.*
 
+---
 
-# Motivation and overview
+## Overview
 
+This repository contains the code and results for a systematic efficiency analysis of the [YOLO11](https://github.com/ultralytics/ultralytics) model family on rooftop photovoltaic (PV) detection in Madagascar. We study how **model size**, **dataset fraction**, and **input resolution** jointly affect detection efficiency in a data-scarce Earth observation setting.
 
-# Quick set-up
+**Key finding:** the smallest model (YOLO11-N, 2.6M parameters) achieves both the highest absolute mAP₅₀ (0.617) *and* a **24× efficiency advantage** over the largest variant (YOLO11-X) — directly contradicting the standard scaling intuition.
 
-The results can be reproduced using the notebook `analysis.ipynb` located in the `notebooks` folder. It uses the `results.csv` file (in `results`). Warning : if you run your own experiments, the results will be overwritten.
+<p align="center">
+  <img src="img/fig4_overparameterization.png" width="48%" alt="Overparameterization ratio vs mAP50"/>
+  &nbsp;
+  <img src="img/fig6_pareto_fps.png" width="48%" alt="Pareto frontier accuracy vs FPS"/>
+</p>
 
-# Replication 
+*Left: mAP₅₀ as a function of the overparameterization ratio ρ = params/N_train, ranging from ~300 (YOLO11-N, 100% data) to ~80,000 (YOLO11-X, 10% data). A negative log-linear trend confirms that higher overparameterization consistently predicts lower detection performance. Right: mAP₅₀ vs. inference speed (FPS) across all 38 experimental configurations — small high-resolution configurations lie at the apex of the Pareto frontier.*
 
-## Data
+---
 
-## Setting up the virtual environment
+## Repository structure
 
-## Study Parameters
-
-### **Dataset Fractions:** 0.1, 0.25, 0.5, 1.0 (10%, 25%, 50%, 100%)
-### **Model Variants:** yolo11n.pt, yolo11s.pt, yolo11m.pt, yolo11l.pt, yolo11x.pt
-### **Resolutions:** 416, 640, 1280 pixels
-
-**Total Combinations:** 4 × 5 × 3 = **60 experiments**
-
-## Quick Start
-
-### **1. Configure Dataset Path**
-Edit `config.yaml` to set your dataset path:
-```yaml
-dataset:
-  root_dir: "/path/to/your/dataset"
+```
+.
+├── src/                        # Replication scripts
+│   ├── scaling_law_study.py    # Main experiment runner
+│   └── config.yaml             # Default configuration
+├── notebooks/
+│   └── analysis.ipynb          # Results analysis and figures
+├── results/
+│   └── results.csv             # Pre-computed results (38 runs)
+├── img/                        # Figures for this README
+│   ├── overparameterization.png
+│   └── pareto-efficiency.png
+└── README.md
 ```
 
-### **2. Run Individual Experiments**
+---
+
+## Dataset
+
+We use the **OpenStat Madagascar** dataset — a crowdsourced collection of drone imagery of rooftop PV installations across Madagascar, curated by MAIDI with support from the Lacuna Fund.
+
+| | |
+|---|---|
+| **Images** | 8,977 drone images (after filtering) |
+| **Annotations** | 130,500 solar objects |
+| **Split** | 80% train / 10% val / 10% test |
+| **Object size** | 64% of boxes have normalized area < 0.01 (small object task) |
+
+**Download:** [OpenStat Madagascar dataset on Zenodo](https://zenodo.org/record/15120875) 
+
+After downloading, set the path in `sr/config.yaml`:
+
+```yaml
+dataset:
+  root_dir: "/path/to/openstat_madagascar"
+  yaml_file: "solar_panel_dataset.yaml"
+```
+
+---
+
+## Reproducing the results
+
+### Requirements
+
 ```bash
-# Example: Run YOLO-nano with 25% dataset at 640px resolution
-python scaling_law_study.py \
+pip install ultralytics torch torchvision
+```
+
+Python ≥ 3.9 and a CUDA-capable GPU are recommended. The full grid was run on an NVIDIA A2 (16GB). Configurations at 1280px with large models (YOLO11-M/L/X) require more than 16GB and are excluded from the study.
+
+### Running experiments
+
+All replication scripts are in the `sr/` folder.
+
+**Single experiment:**
+```bash
+python sr/scaling_law_study.py \
     --dataset_fraction 0.25 \
     --model_variant yolo11n.pt \
     --resolution 640
 ```
 
-### **3. Check Progress**
+**Full grid (bash):**
 ```bash
-# List all possible combinations
-python scaling_law_study.py --list_combinations
-
-# Show current progress
-python scaling_law_study.py --show_progress
-```
-
-## Usage Examples
-
-### **Run Specific Experiments:**
-```bash
-# Test different dataset sizes with YOLO-nano at 640px
-python scaling_law_study.py --dataset_fraction 0.1 --model_variant yolo11n.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 0.25 --model_variant yolo11n.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 0.5 --model_variant yolo11n.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11n.pt --resolution 640
-
-# Test different model sizes with full dataset at 640px
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11n.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11s.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11m.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11l.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11x.pt --resolution 640
-
-# Test different resolutions with YOLO-nano and full dataset
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11n.pt --resolution 416
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11n.pt --resolution 640
-python scaling_law_study.py --dataset_fraction 1.0 --model_variant yolo11n.pt --resolution 1280
-```
-
-## Results
-
-### **Output Files:**
-```
-scaling_results/
-├── results.json          # All experiment results
-├── results.csv           # CSV format for analysis
-├── yolo11n_frac0.25_res640.pt  # Trained models (if save_models: true)
-└── yolo11s_frac1.0_res640.pt
-```
-
-### **Result Format:**
-Each experiment saves:
-- **Quality Metrics:** mAP@0.5, mAP@0.5:0.95, precision, recall, F1
-- **Efficiency Metrics:** FLOPs, parameters, model size, inference time, FPS, GPU memory usage
-- **Training Metrics:** training loss, validation loss
-- **Metadata:** timestamp, dataset size, batch size, epochs, device info
-
-## Data Transforms and Augmentation
-
-### **How Data Transforms Work:**
-
-The scaling law study uses **YOLO's built-in data loading and augmentation system**, which provides:
-
-1. **Automatic Resolution Handling**: YOLO automatically resizes images to the specified resolution (416, 640, 1280px)
-2. **Built-in Augmentation**: YOLO applies standard augmentations like:
-   - Mosaic augmentation
-   - Random horizontal/vertical flips
-   - Color space augmentation (HSV)
-   - Random scaling and translation
-   - Mixup and CutMix (if enabled)
-
-3. **Dynamic Batch Sizing**: Batch size automatically scales with resolution to optimize memory usage
-
-4. **Proper Bounding Box Handling**: All augmentations properly transform bounding box coordinates
-
-### **Dataset Fraction Handling:**
-- For fractions < 1.0, the system creates temporary subset datasets
-- Images are randomly sampled to maintain class distribution
-- Temporary files are cleaned up after each experiment
-
-### **Device Support:**
-- **CUDA**: Automatic detection with proper GPU synchronization
-- **MPS**: Apple Silicon support (M1/M2/M3 chips)
-- **CPU**: Fallback for systems without GPU support
-- **Accurate Timing**: Uses `torch.cuda.synchronize()` for precise GPU measurements
-- **Memory Tracking**: Monitors GPU memory usage on CUDA devices
-
-## Configuration
-
-### **config.yaml Structure:**
-```yaml
-dataset:
-  root_dir: "/path/to/dataset"
-  yaml_file: "solar_panel_dataset.yaml"
-
-study:
-  dataset_fractions: [0.1, 0.25, 0.5, 1.0]
-  model_variants: ["yolo11n.pt", "yolo11s.pt", "yolo11m.pt", "yolo11l.pt", "yolo11x.pt"]
-  resolutions: [416, 640, 1280]
-  epochs: 20
-
-training:
-  batch_size_scale: 64
-  patience: 10
-  lr0: 0.01
-  # ... other training parameters
-
-results:
-  output_dir: "scaling_results"
-  save_models: true
-  save_plots: true
-```
-
-## Advanced Usage
-
-### **Custom Configuration:**
-```bash
-# Use custom config file
-python scaling_law_study.py --config my_config.yaml --dataset_fraction 0.5 --model_variant yolo11s.pt --resolution 640
-```
-
-### **Batch Execution Script:**
-Create a script to run multiple experiments:
-```bash
-#!/bin/bash
-# run_all_experiments.sh
-
-# Run all combinations
 for dataset in 0.1 0.25 0.5 1.0; do
     for model in yolo11n.pt yolo11s.pt yolo11m.pt yolo11l.pt yolo11x.pt; do
         for resolution in 416 640 1280; do
-            echo "Running: $model, $dataset, $resolution"
-            python scaling_law_study.py \
+            python sr/scaling_law_study.py \
                 --dataset_fraction $dataset \
                 --model_variant $model \
                 --resolution $resolution
@@ -176,40 +98,62 @@ for dataset in 0.1 0.25 0.5 1.0; do
 done
 ```
 
-## Progress Tracking
-
-### **Check Completion Status:**
+**Check progress:**
 ```bash
-python scaling_law_study.py --show_progress
+python sr/scaling_law_study.py --show_progress
+python sr/scaling_law_study.py --list_combinations
 ```
 
-**Sample Output:**
-```
-📊 Progress Report
-   Completed: 15/60 (25.0%)
-   Best mAP@0.5: 0.742
-   Best FPS: 45.3
+> ⚠️ Running your own experiments will overwrite `results/results.csv`. Back it up first if you want to preserve the original results.
 
-   Dataset fractions: 2/4
-   Model variants: 3/5
-   Resolutions: 3/3
-```
+### Experimental grid
 
-### **List All Combinations:**
-```bash
-python scaling_law_study.py --list_combinations
-```
+| Dimension | Values |
+|---|---|
+| Model variants | YOLO11-N, -S, -M, -L, -X |
+| Dataset fractions | 10%, 25%, 50%, 100% |
+| Input resolutions | 416px, 640px, 1280px |
+| Total runs | 38 (out of 60 nominal — GPU memory constraints at 1280px) |
 
-# Citation
+All runs use identical hyperparameters: 50 epochs, Adam optimizer (lr=1e-3), batch size 32 (8 at 1280px), COCO-pretrained initialization.
 
-Please cite this work as 
-```
-@article{mbobda2024isbigger,
-  title={Is Bigger Always Better? Efficiency Analysis in Data-Scarce Small Object Classification},
-  author={Mbobda-Kuate, Kwame and David, Malo and Kasmi, Gabriel},
-  year={2024},
-  note={Preprint},
-  url={https://github.com/kmkuate/scaling-laws-earthvision-ws}
+### Reproducing figures
+
+Once experiments are complete (or using the pre-computed `results/results.csv`), open `notebooks/analysis.ipynb` and run all cells. All figures from the paper are generated there.
+
+---
+
+## Key results
+
+| Model | Avg Efficiency | Max mAP₅₀ | Best config |
+|---|---|---|---|
+| YOLO11-N | **1.128** | **0.617** | 10% / 1280px |
+| YOLO11-S | 0.300 | 0.597 | 25% / 640px |
+| YOLO11-M | 0.135 | 0.553 | 50% / 640px |
+| YOLO11-L | 0.104 | 0.532 | 100% / 416px |
+| YOLO11-X | 0.046 | 0.533 | 100% / 416px |
+
+*Efficiency = mAP₅₀ / model size (MB) × 10. Higher is better.*
+
+**Resource allocation recommendation:** invest in resolution first, then in data volume, and select the smallest model consistent with task requirements.
+
+---
+
+## Citation
+
+```bibtex
+@inproceedings{mbobda2026isbigger,
+  title     = {Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection},
+  author    = {Anonymous Submission},
+  booktitle = {Submitted to Eartvision},
+  year      = {2026},
+  note      = {Under review}
 }
-
 ```
+
+---
+
+## License
+
+Code: [MIT License](LICENSE).  
+Dataset: subject to the OpenStat Madagascar terms of use — see the [Zenodo page](https://zenodo.org/record/15120875).
