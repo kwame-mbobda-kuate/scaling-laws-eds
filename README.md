@@ -1,6 +1,6 @@
 # Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection
 
-> *Submitted to EarthVision 2026 @ CVPR. Under review — repository is currently private.*
+> *Submitted to EarthVision 2026 @ CVPR. Under review.*
 
 ---
 
