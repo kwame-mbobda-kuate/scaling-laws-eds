@@ -28,7 +28,7 @@ This repository contains the code and results for a systematic efficiency analys
 │   ├── train_images.json       # Training split (image paths + bounding boxes)
 │   ├── val_images.json         # Validation split (image paths + bounding boxes)
 │   └── test_images.json        # Test split (image paths + bounding boxes)
-├── sr/                         # Replication scripts
+├── src/                         # Replication scripts
 │   ├── scaling_law_study.py    # Main experiment runner
 │   └── config.yaml             # Default configuration
 ├── notebooks/
@@ -56,7 +56,7 @@ We use the **OpenStat Madagascar** dataset — a crowdsourced collection of dron
 
 **Download:** [OpenStat Madagascar dataset on Zenodo](https://zenodo.org/record/15120875) 
 
-After downloading, set the path in `sr/config.yaml`:
+After downloading, set the path in `src/config.yaml`:
 
 ```yaml
 dataset:
@@ -78,11 +78,11 @@ Python ≥ 3.9 and a CUDA-capable GPU are recommended. The full grid was run on 
 
 ### Running experiments
 
-All replication scripts are in the `sr/` folder.
+All replication scripts are in the `src/` folder.
 
 **Single experiment:**
 ```bash
-python sr/scaling_law_study.py \
+python src/scaling_law_study.py \
     --dataset_fraction 0.25 \
     --model_variant yolo11n.pt \
     --resolution 640
@@ -93,7 +93,7 @@ python sr/scaling_law_study.py \
 for dataset in 0.1 0.25 0.5 1.0; do
     for model in yolo11n.pt yolo11s.pt yolo11m.pt yolo11l.pt yolo11x.pt; do
         for resolution in 416 640 1280; do
-            python sr/scaling_law_study.py \
+            python src/scaling_law_study.py \
                 --dataset_fraction $dataset \
                 --model_variant $model \
                 --resolution $resolution
@@ -104,8 +104,8 @@ done
 
 **Check progress:**
 ```bash
-python sr/scaling_law_study.py --show_progress
-python sr/scaling_law_study.py --list_combinations
+python src/scaling_law_study.py --show_progress
+python src/scaling_law_study.py --list_combinations
 ```
 
 > ⚠️ Running your own experiments will overwrite `results/results.csv`. Back it up first if you want to preserve the original results.
