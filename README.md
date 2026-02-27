@@ -30,11 +30,14 @@ This repository contains the code and results for a systematic efficiency analys
 │   └── test_images.json        # Test split (image paths + bounding boxes)
 ├── src/                         # Replication scripts
 │   ├── scaling_law_study.py    # Main experiment runner
-│   └── config.yaml             # Default configuration
+│   └── run_all_experiments.py  # Run all experiments
 ├── notebooks/
 │   └── analysis.ipynb          # Results analysis and figures
 ├── results/
-│   └── results.csv             # Pre-computed results (38 runs)
+│   ├── results.csv             # Pre-computed results (38 runs)
+│   ├── results.json            # Pre-computed results (38 runs)
+│   └── results_zs.csv          # Results in zero-shot setting
+│   └── results_zs.json         # Results in zero-shot setting
 ├── img/                        # Figures for this README
 │   ├── overparameterization.png
 │   └── pareto-efficiency.png
