@@ -11,9 +11,9 @@ This repository contains the code and results for a systematic efficiency analys
 **Key finding:** the smallest model (YOLO11-N, 2.6M parameters) achieves both the highest absolute mAP₅₀ (0.617) *and* a **24× efficiency advantage** over the largest variant (YOLO11-X) — directly contradicting the standard scaling intuition.
 
 <p align="center">
-  <img src="img/fig4_overparameterization.png" width="48%" alt="Overparameterization ratio vs mAP50"/>
+  <img src="img/overparameterization.png" width="48%" alt="Overparameterization ratio vs mAP50"/>
   &nbsp;
-  <img src="img/fig6_pareto_fps.png" width="48%" alt="Pareto frontier accuracy vs FPS"/>
+  <img src="img/pareto-efficiency.png" width="48%" alt="Pareto frontier accuracy vs FPS"/>
 </p>
 
 *Left: mAP₅₀ as a function of the overparameterization ratio ρ = params/N_train, ranging from ~300 (YOLO11-N, 100% data) to ~80,000 (YOLO11-X, 10% data). A negative log-linear trend confirms that higher overparameterization consistently predicts lower detection performance. Right: mAP₅₀ vs. inference speed (FPS) across all 38 experimental configurations — small high-resolution configurations lie at the apex of the Pareto frontier.*
@@ -24,7 +24,11 @@ This repository contains the code and results for a systematic efficiency analys
 
 ```
 .
-├── src/                        # Replication scripts
+├── data/                       # Dataset splits
+│   ├── train_images.json       # Training split (image paths + bounding boxes)
+│   ├── val_images.json         # Validation split (image paths + bounding boxes)
+│   └── test_images.json        # Test split (image paths + bounding boxes)
+├── sr/                         # Replication scripts
 │   ├── scaling_law_study.py    # Main experiment runner
 │   └── config.yaml             # Default configuration
 ├── notebooks/
@@ -142,7 +146,7 @@ Once experiments are complete (or using the pre-computed `results/results.csv`),
 ## Citation
 
 ```bibtex
-@inproceedings{mbobda2026isbigger,
+@inproceedings{anonymous2026isbigger,
   title     = {Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection},
   author    = {Anonymous Submission},
   booktitle = {Submitted to Eartvision},
