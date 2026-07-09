@@ -1,6 +1,6 @@
-# Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection
+# When Bigger is Worse: A Practitioner's Guide to Model Selection Under Data Scarcity
 
-> *Submitted to EarthVision 2026 @ CVPR. Under review.*
+> *Submitted to Environmental Data Science. Under review.*
 
 ---
 
@@ -120,7 +120,7 @@ python src/scaling_law_study.py --list_combinations
 | Model variants | YOLO11-N, -S, -M, -L, -X |
 | Dataset fractions | 10%, 25%, 50%, 100% |
 | Input resolutions | 416px, 640px, 1280px |
-| Total runs | 38 (out of 60 nominal — GPU memory constraints at 1280px) |
+| Total runs | 60 (out of 60 nominal) |
 
 All runs use identical hyperparameters: 50 epochs, Adam optimizer (lr=1e-3), batch size 32 (8 at 1280px), COCO-pretrained initialization.
 
@@ -149,13 +149,13 @@ Once experiments are complete (or using the pre-computed `results/results.csv`),
 ## Citation
 
 ```bibtex
-@inproceedings{anonymous2026isbigger,
-  title     = {Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection},
-  author    = {Anonymous Submission},
-  booktitle = {Submitted to Eartvision},
-  year      = {2026},
-  note      = {Under review}
+@article{mbobda2026bigger,
+  title={Is Bigger Always Better? Efficiency Analysis in Resource-Constrained Small Object Detection},
+  author={Mbobda-Kuate, Kwame and Kasmi, Gabriel},
+  journal={arXiv preprint arXiv:2603.02142},
+  year={2026}
 }
+
 ```
 
 ---
